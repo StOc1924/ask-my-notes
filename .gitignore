@@ -19,3 +19,7 @@ venv/
 # 绯荤粺
 .DS_Store
 Thumbs.db
+
+# 本机脚本
+push.bat
+推送到GitHub.bat
