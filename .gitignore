@@ -1,0 +1,21 @@
+# 密钥
+.env
+
+# 真实语料（含使用者的私人记录，绝不入库）
+corpus/
+outs/
+
+# 打包中间产物
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 系统
+.DS_Store
+Thumbs.db
