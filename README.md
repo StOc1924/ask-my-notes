@@ -31,14 +31,19 @@ ask-my-notes/
     └── search.py    # 检索
 ```
 
-## 下一步（按顺序）
+## 现在的短板（还是没解决的）
 
-1. 把 `fake_embed.py` 换成真的 embedding 接口——这是唯一一处必须改的。
-2. 写 `ask.py`：检索 top-k，拼进 prompt，要求模型只能用这些内容回答并标出处。
-3. 加一个"答不上来"的判断：最高相似度低于阈值就明说资料里没有。
-4. streamlit 界面。
-5. 五个固定问题做验收（`eval/`）。
+1. **没有增量更新**：每问一次都重新算全部文档的向量，文档多了会很慢。
+2. **没有向量存盘**：关掉就没了。
+3. **阈值是拍的**：最高相似度低于 0.35 就当"资料里没有"，这个数没调过。
+4. **只取 top-4**：有用的段落在第 5 名就进不了 prompt（这个真发生过，见 FAILURES.md）。
 
+## 已经做过的（踩过的坑都记在 FAILURES.md）
+
+- 切块 → 真 embedding 检索 → Qwen 回答带出处，整条链通
+- 问题改写 + 多路召回（解决"同义词接不上"）
+- 桌面窗口、网页版、命令行三种用法
+- 用 8 个真实问题做验收，记了 3 条失败案例
 ## 已知的坑
 
 - Windows 控制台是 GBK，直接 print 中文会炸；脚本里已经 `sys.stdout.reconfigure(encoding='utf-8')`。
@@ -49,7 +54,7 @@ ask-my-notes/
 ## 三种用法
 
 1. **命令行**：`cd src && python ask.py ../docs "问题"`
-2. **桌面小窗口**：双击 `打开问笔记.bat`（桌面也放了一份），或 `python gui.py`
+2. **桌面小窗口**：双击 `run.bat`，或 `python gui.py`
 3. **网页版**：`python -m streamlit run app.py`（默认 8501 端口）
 
 ## 关于 exe
@@ -60,3 +65,4 @@ ask-my-notes/
 如果以后要发 exe，两个已知的坑：
 - `--onefile` 需要往临时目录解压，这台机器上解不开（Could not create temporary directory），要用 `--onedir`。
 - `--windowed` 没有控制台，`sys.stdout` 是 None，代码里任何 print 都会崩。gui.py 里已经兜住了，但第三方库里的 print 兜不住。
+
