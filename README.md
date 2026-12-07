@@ -66,3 +66,13 @@ ask-my-notes/
 - `--onefile` 需要往临时目录解压，这台机器上解不开（Could not create temporary directory），要用 `--onedir`。
 - `--windowed` 没有控制台，`sys.stdout` 是 None，代码里任何 print 都会崩。gui.py 里已经兜住了，但第三方库里的 print 兜不住。
 
+
+## 另一个实现：用 LangChain 复现同一套流程
+
+这个仓库的 `src/` 是手写实现——切块、调 embedding、算余弦、拼 prompt，每步都看得见。
+
+另外在 `langchain_demo.py`（不在本仓库）用 LangChain 把同一件事又做了一遍：Loader 读文档 → RecursiveCharacterTextSplitter 切块 → InMemoryVectorStore 存向量 → Retriever 检索 → ChatPromptTemplate 拼提示词 → ChatOpenAI 回答。
+
+**为什么留着两个**：手写那版能说清每一步在算什么；框架那版能看清框架替你封装了什么、以及它没替你做什么（比如阈值拒答、来源校验、失败复盘，它都没有）。
+
+**框架那版更弱的地方**：向量只在内存里，关掉就没了；没有相似度阈值，资料里没有的内容照样编；检索不到时不会说"不知道"。
